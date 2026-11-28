@@ -1,0 +1,1 @@
+{ "name": "lensfx", "version": "1.0.0", "description": "Image filters on raw pixel arrays: convolution, tone, histogram equalization and transforms.", "type": "module", "scripts": { "test": "node --test", "start": "python3 -m http.server 8817" }, "license": "MIT" }

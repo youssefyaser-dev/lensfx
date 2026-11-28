@@ -1,0 +1,8 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Lensfx</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@500;700;800&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css"></head><body>
+<header><h1>lens<span>fx</span></h1><button id="theme" aria-label="Toggle theme">◐</button></header>
+<main><div class="views"><figure><canvas id="before" width="320" height="220"></canvas><figcaption>Original</figcaption></figure><figure><canvas id="after" width="320" height="220"></canvas><figcaption>Result</figcaption></figure></div>
+<section class="panel"><h2>Filter</h2><div id="filters" class="chips"></div><label>Amount <input id="amt" type="range" min="0" max="100" value="50"></label><button id="reset">Reset</button></section>
+<section class="panel"><h2>Histogram (brightness)</h2><canvas id="hist" width="640" height="90"></canvas></section></main>
+<script type="module" src="app.js"></script></body></html>
