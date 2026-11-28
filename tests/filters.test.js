@@ -1,0 +1,21 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { image, px, grayscale, invert, sepia, brightness, contrast, threshold, convolve, KERNELS, gaussian, histogram, equalize, flipH, rotate90, scene, clone } from '../src/filters.js';
+
+const one = (r, g, b) => image(1, 1, [r, g, b, 255]);
+test('grayscale of pure red uses luma weights', () => assert.deepEqual(px(grayscale(one(255, 0, 0)), 0, 0).slice(0, 3), [54, 54, 54]));
+test('invert twice returns the original', () => { const a = scene(20, 10); assert.deepEqual(invert(invert(a)).data, a.data); });
+test('invert keeps alpha', () => assert.equal(px(invert(one(10, 20, 30)), 0, 0)[3], 255));
+test('brightness clamps at both ends', () => { assert.deepEqual(px(brightness(one(250, 5, 100), 20), 0, 0).slice(0, 3), [255, 25, 120]); assert.deepEqual(px(brightness(one(10, 5, 100), -20), 0, 0).slice(0, 3), [0, 0, 80]); });
+test('contrast leaves mid gray alone', () => assert.deepEqual(px(contrast(one(128, 128, 128), 2), 0, 0).slice(0, 3), [128, 128, 128]));
+test('threshold gives only black or white', () => { const t = threshold(scene(30, 20), 120); for (let i = 0; i < t.data.length; i += 4) assert.ok(t.data[i] === 0 || t.data[i] === 255); });
+test('sepia warms white', () => { const p = px(sepia(one(255, 255, 255)), 0, 0); assert.ok(p[0] >= p[1] && p[1] >= p[2]); });
+test('identity kernel changes nothing', () => { const a = scene(16, 12); assert.deepEqual(convolve(a, KERNELS.identity).data, a.data); });
+test('blur keeps a flat image flat', () => { const a = image(8, 8, [90, 90, 90, 255]); assert.deepEqual(convolve(a, KERNELS.blur).data, a.data); });
+test('edge kernel is zero on flat areas and fires on an edge', () => { const a = image(8, 8, [50, 50, 50, 255]); for (let y = 0; y < 8; y++) for (let x = 4; x < 8; x++) a.data.set([200, 200, 200, 255], (y * 8 + x) * 4); const e = convolve(a, KERNELS.edge); assert.equal(px(e, 1, 4)[0], 0); assert.ok(px(e, 4, 4)[0] > 100); });
+test('gaussian kernel sums to one and is symmetric', () => { const k = gaussian(1.2); assert.ok(Math.abs(k.reduce((a, b) => a + b) - 1) < 1e-9); assert.equal(k[0], k.at(-1)); });
+test('histogram counts every pixel', () => assert.equal(histogram(scene(20, 10)).reduce((a, b) => a + b), 200));
+test('equalize spreads a narrow range', () => { const a = image(4, 1); [100, 105, 110, 115].forEach((v, i) => a.data.set([v, v, v, 255], i * 4)); const e = equalize(a); assert.equal(px(e, 0, 0)[0], 0); assert.equal(px(e, 3, 0)[0], 255); });
+test('flip twice is identity', () => { const a = scene(15, 9); assert.deepEqual(flipH(flipH(a)).data, a.data); });
+test('four quarter turns are identity and size swaps', () => { const a = scene(15, 9); const r = rotate90(a); assert.equal(r.w, 9); assert.equal(r.h, 15); assert.deepEqual(rotate90(rotate90(rotate90(r))).data, a.data); });
+test('filters do not mutate input', () => { const a = scene(10, 10), c = clone(a); grayscale(a); convolve(a, KERNELS.sharpen); assert.deepEqual(a.data, c.data); });
